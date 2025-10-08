@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acid-Base Study App with Notes</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    color: #333;
+    text-align: center;
+    padding: 20px;
+}
+iframe {
+    width: 100%;
+    max-width: 560px;
+    height: 315px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+.notes, .flashcard, .quiz { display: none; background: white; border-radius: 12px; padding: 20px; margin: 10px auto; max-width: 560px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); text-align: left; }
+button { background: #007bff; color: white; border: none; border-radius: 8px; padding: 10px 16px; margin: 5px; font-size: 16px; cursor: pointer; }
+button:hover { background: #0056b3; }
+</style>
+</head>
+<body>
+<h2>📚 Acid-Base Study App with Notes</h2>
+<div id="player"></div>
+<div id="notes" class="notes"></div>
+<div id="flashcard" class="flashcard"></div>
+<div id="quiz" class="quiz"></div>
+
+<script>
+let videos = [
+    {id:"oIt9d9MuA74", notes:`
+<h3>Video 1 Notes:</h3>
+<ul>
+<li><b>Arrhenius Acid:</b> Increases H⁺ concentration in water. Example: HCl → H⁺ + Cl⁻</li>
+<li><b>Arrhenius Base:</b> Increases OH⁻ concentration in water. Example: NaOH → Na⁺ + OH⁻</li>
+<li>Limitation: Only aqueous solutions, cannot explain reactions without H⁺ or OH⁻.</li>
+</ul>
+`},
+    {id:"oEoA9C1QBuk", notes:`
+<h3>Video 2 Notes:</h3>
+<ul>
+<li><b>Brønsted-Lowry Acid:</b> Proton donor. Example: HCl + H₂O → H₃O⁺ + Cl⁻</li>
+<li><b>Brønsted-Lowry Base:</b> Proton acceptor. Example: NH₃ + H₂O → NH₄⁺ + OH⁻</li>
+<li><b>Lewis Acid:</b> Electron pair acceptor. Example: BF₃ + NH₃ → F₃B–NH₃</li>
+<li><b>Lewis Base:</b> Electron pair donor. Example: NH₃ + H⁺ → NH₄⁺</li>
+<li>Lewis theory is the most general, includes reactions without H⁺.</li>
+</ul>
+`}
+];
+let currentVideo = 0;
+let player;
+
+let flashcards = [
+{q:"Arrhenius Acid definition?", a:"A substance that increases the concentration of H⁺ in water."},
+{q:"Arrhenius Base definition?", a:"A substance that increases the concentration of OH⁻ in water."},
+{q:"Example of Arrhenius Acid?", a:"HCl → H⁺ + Cl⁻"},
+{q:"Example of Arrhenius Base?", a:"NaOH → Na⁺ + OH⁻"},
+{q:"Limitation of Arrhenius theory?", a:"Only works in aqueous solutions; cannot explain reactions without H⁺ or OH⁻."},
+{q:"Brønsted-Lowry Acid definition?", a:"A proton (H⁺) donor."},
+{q:"Brønsted-Lowry Base definition?", a:"A proton (H⁺) acceptor."},
+{q:"Example of Brønsted-Lowry Acid?", a:"HCl + H₂O → H₃O⁺ + Cl⁻"},
+{q:"Example of Brønsted-Lowry Base?", a:"NH₃ + H₂O → NH₄⁺ + OH⁻"},
+{q:"Key point of Brønsted-Lowry theory?", a:"Works in non-aqueous solvents and explains reactions without OH⁻."},
+{q:"Lewis Acid definition?", a:"An electron pair acceptor."},
+{q:"Lewis Base definition?", a:"An electron pair donor."},
+{q:"Example of Lewis Acid?", a:"BF₃ + NH₃ → F₃B–NH₃"},
+{q:"Example of Lewis Base?", a:"NH₃ + H⁺ → NH₄⁺"},
+{q:"Key point of Lewis theory?", a:"Most general; includes reactions without H⁺."},
+{q:"Arrhenius Acid example in water?", a:"HCl increases H⁺ concentration in water."},
+{q:"Arrhenius Base example in water?", a:"NaOH increases OH⁻ concentration in water."},
+{q:"Brønsted-Lowry reaction example?", a:"HCl donates H⁺ to H₂O forming H₃O⁺."},
+{q:"Lewis reaction example?", a:"BF₃ accepts electron pair from NH₃."},
+{q:"Summary table purpose?", a:"Shows comparison of theories: Acid, Base, Example."}
+];
+
+let quiz = [
+{q:"Which theory defines acids as H⁺ donors in water?", options:["Arrhenius","Brønsted-Lowry","Lewis"], answer:0},
+{q:"Which theory works in non-aqueous solvents?", options:["Arrhenius","Brønsted-Lowry","Lewis"], answer:1},
+{q:"Which is the most general acid-base theory?", options:["Arrhenius","Brønsted-Lowry","Lewis"], answer:2},
+{q:"HCl in water increases which ion?", options:["OH⁻","H⁺","Cl⁻"], answer:1},
+{q:"NaOH in water increases which ion?", options:["OH⁻","H⁺","Na⁺"], answer:0},
+{q:"NH₃ in water acts as?", options:["Acid","Base","Neutral"], answer:1},
+{q:"BF₃ + NH₃ reaction shows?", options:["Arrhenius","Brønsted-Lowry","Lewis"], answer:2},
+{q:"HCl + H₂O → H₃O⁺ + Cl⁻ is which theory?", options:["Arrhenius","Brønsted-Lowry","Lewis"], answer:1},
+{q:"NH₃ + H⁺ → NH₄⁺ is which theory?", options:["Arrhenius","Brønsted-Lowry","Lewis"], answer:2},
+{q:"Limitation of Arrhenius theory?", options:["Only aqueous","Only gases","Only solids"], answer:0},
+{q:"Proton donor is called?", options:["Acid","Base","Salt"], answer:0},
+{q:"Proton acceptor is called?", options:["Acid","Base","Salt"], answer:1},
+{q:"Electron pair acceptor?", options:["Acid","Base","Salt"], answer:0},
+{q:"Electron pair donor?", options:["Acid","Base","Salt"], answer:1},
+{q:"HCl is which type of acid?", options:["Arrhenius","Brønsted-Lowry","Lewis"], answer:0},
+{q:"NaOH is which type of base?", options:["Arrhenius","Brønsted-Lowry","Lewis"], answer:0},
+{q:"HCl + H₂O reaction produces?", options:["OH⁻","H₃O⁺","Na⁺"], answer:1},
+{q:"NH₃ + H₂O reaction produces?", options:["NH₄⁺ + OH⁻","H₃O⁺ + Cl⁻","Na⁺ + OH⁻"], answer:0},
+{q:"BF₃ accepts from NH₃?", options:["Electron pair","Proton","OH⁻"], answer:0},
+{q:"Which theory includes reactions without H⁺?", options:["Arrhenius","Brønsted-Lowry","Lewis"], answer:2}
+];
+
+// YouTube API
+let tag = document.createElement('script');
+tag.src = "https://www.youtube.com/iframe_api";
+document.body.appendChild(tag);
+
+function onYouTubeIframeAPIReady() {
+    loadVideo(currentVideo);
+}
+
+function loadVideo(index){
+    document.getElementById("notes").style.display = "none";
+    player = new YT.Player('player', {
+        videoId: videos[index].id,
+        events: { 'onStateChange': onPlayerStateChange }
+    });
+}
+
+function onPlayerStateChange(event){
+    if(event.data === YT.PlayerState.ENDED){
+        document.getElementById("notes").innerHTML = videos[currentVideo].notes;
+        document.getElementById("notes").style.display = "block";
+        currentVideo++;
+        if(currentVideo < videos.length){
+            setTimeout(()=>{loadVideo(currentVideo)}, 2000); // wait 2s before next video
+        } else {
+            setTimeout(showFlashcards, 2000);
+        }
+    }
+}
+
+// Flashcards
+function showFlashcards(){
+    let flashDiv = document.getElementById("flashcard");
+    let i = 0;
+    flashDiv.style.display = "block";
+    flashDiv.innerHTML = `<h3>${flashcards[i].q}</h3><p id="answer" style="display:none;">${flashcards[i].a}</p>
+    <button onclick="document.getElementById('answer').style.display='block'">Show Answer</button>
+    <button onclick="nextCard()">Next</button>`;
+    window.nextCard = function(){
+        i++;
+        if(i<flashcards.length){
+            flashDiv.innerHTML = `<h3>${flashcards[i].q}</h3><p id="answer" style="display:none;">${flashcards[i].a}</p>
+            <button onclick="document.getElementById('answer').style.display='block'">Show Answer</button>
+            <button onclick="nextCard()">Next</button>`;
+        } else {
+            flashDiv.style.display = "none";
+            showQuiz();
+        }
+    }
+}
+
+// Quiz
+function showQuiz(){
+    let quizDiv = document.getElementById("quiz");
+    quizDiv.style.display = "block";
+    let score=0, i=0;
+    function showQuestion(){
+        if(i<quiz.length){
+            let q = quiz[i];
+            quizDiv.innerHTML = `<h3>${q.q}</h3>${q.options.map((o,idx)=>`<button onclick="checkAnswer(${idx})">${o}</button>`).join('')}`;
+        } else {
+            quizDiv.innerHTML = `<h3>🎉 Quiz Complete!</h3><p>Your Score: ${score}/${quiz.length}</p>`;
+        }
+    }
+    window.checkAnswer = function(choice){
+        if(choice===quiz[i].answer) score++;
+        i++;
+        showQuestion();
+    }
+    showQuestion();
+}
+</script>
+</body>
+</html>
